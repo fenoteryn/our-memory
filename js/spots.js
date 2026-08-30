@@ -31,7 +31,50 @@ async function loadSpots() {
   render();
 }
 
+function renderStats() {
+  const statsEl = document.getElementById('spotsStats');
+  if (!statsEl) return;
+  const total = spots.length;
+  const visited = spots.filter(s => s.is_completed).length;
+  statsEl.innerHTML = `
+    <div class="stat-item"><strong>${total}</strong><span>전체</span></div>
+    <div class="stat-item"><strong>${visited}</strong><span>방문완료</span></div>
+    <div class="stat-item"><strong>${total - visited}</strong><span>가보고싶어요</span></div>
+  `;
+}
+
+function spotCardHtml(spot) {
+  const icon = CATS[spot.category] || '📍';
+  const badge = spot.is_completed
+    ? `<span class="spot-badge completed">방문완료 ✓</span>`
+    : `<span class="spot-badge pending">미방문</span>`;
+  const countText = spot.visit_count > 0 ? `${spot.visit_count}번 방문` : '';
+  return `
+    <div class="spot-card">
+      <div class="spot-card-top">
+        <div class="spot-icon-sm">${icon}</div>
+        <div class="spot-info">
+          <strong>${escapeHtml(spot.name)}</strong>
+          ${spot.address ? `<span class="spot-addr">📍 ${escapeHtml(spot.address)}</span>` : ''}
+        </div>
+        <div class="spot-card-meta">
+          ${badge}
+          ${countText ? `<span class="spot-visit-count">${countText}</span>` : ''}
+        </div>
+      </div>
+      ${spot.note ? `<p class="spot-note">${escapeHtml(spot.note)}</p>` : ''}
+      <div class="spot-card-actions">
+        <button class="spot-toggle-btn ${spot.is_completed ? 'done' : ''}" data-id="${spot.id}" data-done="${spot.is_completed}">
+          ${spot.is_completed ? '✓ 방문완료' : '방문 체크'}
+        </button>
+        <a class="spot-detail-link" href="spot-detail.html?id=${spot.id}">상세 →</a>
+      </div>
+    </div>`;
+}
+
 function render() {
+  renderStats();
+
   let filtered = spots;
   if (activeCat) filtered = filtered.filter(s => s.category === activeCat);
   if (activeStatus !== '') filtered = filtered.filter(s => String(s.is_completed) === activeStatus);
@@ -41,34 +84,24 @@ function render() {
     return;
   }
 
-  listEl.innerHTML = filtered.map(spot => {
-    const icon = CATS[spot.category] || '📍';
-    const badge = spot.is_completed
-      ? `<span class="spot-badge completed">방문완료 ✓</span>`
-      : `<span class="spot-badge pending">미방문</span>`;
-    const countText = spot.visit_count > 0 ? `${spot.visit_count}번 방문` : '';
-    return `
-      <div class="spot-card">
-        <div class="spot-card-top">
-          <div class="spot-icon-sm">${icon}</div>
-          <div class="spot-info">
-            <strong>${escapeHtml(spot.name)}</strong>
-            ${spot.address ? `<span class="spot-addr">📍 ${escapeHtml(spot.address)}</span>` : ''}
-          </div>
-          <div class="spot-card-meta">
-            ${badge}
-            ${countText ? `<span class="spot-visit-count">${countText}</span>` : ''}
-          </div>
-        </div>
-        ${spot.note ? `<p class="spot-note">${escapeHtml(spot.note)}</p>` : ''}
-        <div class="spot-card-actions">
-          <button class="spot-toggle-btn ${spot.is_completed ? 'done' : ''}" data-id="${spot.id}" data-done="${spot.is_completed}">
-            ${spot.is_completed ? '✓ 방문완료' : '방문 체크'}
-          </button>
-          <a class="spot-detail-link" href="spot-detail.html?id=${spot.id}">상세 →</a>
-        </div>
-      </div>`;
-  }).join('');
+  if (activeCat) {
+    listEl.innerHTML = filtered.map(spotCardHtml).join('');
+  } else {
+    const order = Object.keys(CATS);
+    const groups = new Map();
+    for (const spot of filtered) {
+      const key = spot.category && CATS[spot.category] ? spot.category : '기타';
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(spot);
+    }
+    const sortedKeys = [...groups.keys()].sort((a, b) => order.indexOf(a) - order.indexOf(b));
+
+    listEl.innerHTML = sortedKeys.map(key => `
+      <div class="category-section">
+        <h3 class="category-section-title">${CATS[key] || '📍'} ${escapeHtml(key)} <span class="category-count">${groups.get(key).length}</span></h3>
+        ${groups.get(key).map(spotCardHtml).join('')}
+      </div>`).join('');
+  }
 
   listEl.querySelectorAll('.spot-toggle-btn').forEach(btn => {
     btn.addEventListener('click', async () => {

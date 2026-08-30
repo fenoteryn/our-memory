@@ -246,6 +246,35 @@ async function syncRoutesToSupabase(userId, memId) {
   }
 }
 
+async function syncRouteItemsToSpots(userId) {
+  if (!routeItems.length) return;
+  try {
+    const { data: existing, error: fetchErr } = await supabase.from('spots').select('name');
+    if (fetchErr) throw fetchErr;
+    const existingNames = new Set((existing || []).map(s => s.name?.trim().toLowerCase()).filter(Boolean));
+
+    const seen = new Set();
+    const newSpots = [];
+    for (const item of routeItems) {
+      const key = item.place.trim().toLowerCase();
+      if (!key || existingNames.has(key) || seen.has(key)) continue;
+      seen.add(key);
+      newSpots.push({
+        name: item.place.trim(),
+        category: item.category || '기타',
+        kakao_map_url: item.url || null,
+        created_by: userId,
+      });
+    }
+    if (!newSpots.length) return;
+
+    const { error: insertErr } = await supabase.from('spots').insert(newSpots);
+    if (insertErr) throw insertErr;
+  } catch (e) {
+    console.warn('경로 장소를 장소 목록에 자동 등록하지 못했습니다.', e);
+  }
+}
+
 async function saveMemory() {
   setMessage('');
   saveBtn.disabled = true;
@@ -274,6 +303,7 @@ async function saveMemory() {
     }
 
     await syncRoutesToSupabase(user.id, currentId);
+    await syncRouteItemsToSpots(user.id);
     await uploadPhotos(user.id, currentId);
 
     setMessage('저장되었습니다.', 'success');
