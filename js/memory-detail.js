@@ -247,29 +247,52 @@ async function syncRoutesToSupabase(userId, memId) {
 }
 
 async function syncRouteItemsToSpots(userId) {
-  if (!routeItems.length) return;
+  if (!routeItems.length || !memoryDate) return;
   try {
-    const { data: existing, error: fetchErr } = await supabase.from('spots').select('name');
+    const { data: existing, error: fetchErr } = await supabase.from('spots').select('id,name,last_visited_at,is_completed');
     if (fetchErr) throw fetchErr;
-    const existingNames = new Set((existing || []).map(s => s.name?.trim().toLowerCase()).filter(Boolean));
+    const byName = new Map((existing || []).map(s => [s.name?.trim().toLowerCase(), s]).filter(([k]) => k));
 
     const seen = new Set();
     const newSpots = [];
+    const updates = [];
+
     for (const item of routeItems) {
       const key = item.place.trim().toLowerCase();
-      if (!key || existingNames.has(key) || seen.has(key)) continue;
+      if (!key || seen.has(key)) continue;
       seen.add(key);
+
+      const match = byName.get(key);
+      if (match) {
+        const isNewer = !match.last_visited_at || memoryDate > match.last_visited_at;
+        if (isNewer || !match.is_completed) {
+          updates.push({
+            id: match.id,
+            last_visited_at: isNewer ? memoryDate : match.last_visited_at,
+          });
+        }
+        continue;
+      }
+
       newSpots.push({
         name: item.place.trim(),
         category: item.category || '기타',
         kakao_map_url: item.url || null,
         created_by: userId,
+        is_completed: true,
+        visit_count: 1,
+        last_visited_at: memoryDate,
       });
     }
-    if (!newSpots.length) return;
 
-    const { error: insertErr } = await supabase.from('spots').insert(newSpots);
-    if (insertErr) throw insertErr;
+    if (newSpots.length) {
+      const { error } = await supabase.from('spots').insert(newSpots);
+      if (error) throw error;
+    }
+    for (const u of updates) {
+      const { error } = await supabase.from('spots').update({ last_visited_at: u.last_visited_at, is_completed: true }).eq('id', u.id);
+      if (error) throw error;
+    }
   } catch (e) {
     console.warn('경로 장소를 장소 목록에 자동 등록하지 못했습니다.', e);
   }
