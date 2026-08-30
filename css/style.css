@@ -1,3 +1,5 @@
+@import url("https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Jua&family=Song+Myung&family=Gaegu:wght@400;700&display=swap");
+
 :root {
   /* user-customizable via 외형 settings — see js/appearance.js */
   --primary-color: #0071e3;
@@ -7,6 +9,8 @@
   --card: #ffffff;
   --field: #f5f5f7;
   --border: #d2d2d7;
+  --card-border-w: 1px;
+  --heading-font: inherit;
 
   --text: #1d1d1f;
   --subtext: #6e6e73;
@@ -48,6 +52,128 @@
   --shadow-soft: 0 1px 2px rgba(0, 0, 0, 0.3);
 }
 
+/* ===== Theme presets — decorative "skins" layered on top of light/dark + primary/sub color ===== */
+
+:root[data-theme-preset="botanical"] {
+  --bg: #f6f1e4;
+  --card: #fffdf6;
+  --field: #eef2e2;
+  --border: #8fae6e;
+  --card-border-w: 3px;
+  --heading-font: "Do Hyeon", -apple-system, sans-serif;
+  --text: #3a3222;
+  --subtext: #6b7a4f;
+  --muted: #9aa885;
+  --shadow: none;
+  --shadow-soft: none;
+}
+
+:root.dark[data-theme-preset="botanical"] {
+  --bg: #1b1f14;
+  --card: #232a1a;
+  --field: #2a3320;
+  --border: #4f6a3a;
+  --text: #eef2e2;
+  --subtext: #b7c39f;
+  --muted: #8a9874;
+}
+
+:root[data-theme-preset="kawaii"] {
+  --bg: #eaf3ff;
+  --card: #fff9fd;
+  --field: #fdeef7;
+  --border: #f3c6e0;
+  --card-border-w: 2px;
+  --heading-font: "Jua", -apple-system, sans-serif;
+  --text: #5b4a63;
+  --subtext: #9a86a3;
+  --muted: #b9a9c2;
+}
+
+:root.dark[data-theme-preset="kawaii"] {
+  --bg: #201a2a;
+  --card: #2a2233;
+  --field: #332a3d;
+  --border: #5c4a68;
+  --text: #f3e9fb;
+  --subtext: #c3aed1;
+  --muted: #8d7a98;
+}
+
+:root[data-theme-preset="vintage"] {
+  --bg: #f3e4e0;
+  --card: #fdf6f2;
+  --field: #f6e9e4;
+  --border: #c99a95;
+  --card-border-w: 1px;
+  --heading-font: "Song Myung", serif;
+  --text: #4a2f2c;
+  --subtext: #8a6a63;
+  --muted: #b79a92;
+}
+
+:root.dark[data-theme-preset="vintage"] {
+  --bg: #241715;
+  --card: #2e1e1b;
+  --field: #382522;
+  --border: #6b4640;
+  --text: #f1e2de;
+  --subtext: #c7a89f;
+  --muted: #93726b;
+}
+
+[data-theme-preset="botanical"] body {
+  background-color: var(--bg);
+  background-image:
+    repeating-linear-gradient(90deg, color-mix(in srgb, var(--border) 55%, transparent) 0 3px, transparent 3px 48px),
+    repeating-linear-gradient(0deg, color-mix(in srgb, var(--border) 55%, transparent) 0 3px, transparent 3px 48px);
+}
+
+[data-theme-preset="kawaii"] body {
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(circle, #ffffff 2px, transparent 2px),
+    radial-gradient(circle, color-mix(in srgb, var(--border) 80%, #b39ddb) 1.6px, transparent 1.6px);
+  background-size: 22px 22px, 22px 22px;
+  background-position: 0 0, 11px 11px;
+}
+
+[data-theme-preset="vintage"] body {
+  background-color: var(--bg);
+  background-image: radial-gradient(color-mix(in srgb, var(--border) 60%, transparent) 1px, transparent 1.3px);
+  background-size: 14px 14px;
+}
+
+[data-theme-preset="botanical"] .hero-card::after {
+  content: "🍎 🍀";
+  position: absolute;
+  top: 14px;
+  right: 18px;
+  font-size: 15px;
+}
+
+[data-theme-preset="kawaii"] .hero-card::after {
+  content: "⭐ 🎀";
+  position: absolute;
+  top: 14px;
+  right: 18px;
+  font-size: 15px;
+}
+
+[data-theme-preset="vintage"] .hero-card::after {
+  content: "🎀";
+  position: absolute;
+  top: 14px;
+  right: 18px;
+  font-size: 15px;
+}
+
+[data-theme-preset="botanical"] .hero-card,
+[data-theme-preset="kawaii"] .hero-card,
+[data-theme-preset="vintage"] .hero-card {
+  position: relative;
+}
+
 *,
 *::before,
 *::after {
@@ -84,7 +210,7 @@ ol {
 h1,
 h2,
 h3 {
-  font-family: inherit;
+  font-family: var(--heading-font, inherit);
   letter-spacing: -0.01em;
 }
 
@@ -208,7 +334,7 @@ button:active {
 .gallery-card,
 .view-section,
 .fc {
-  border: 1px solid var(--border);
+  border: var(--card-border-w, 1px) solid var(--border);
   background: var(--card);
   box-shadow: var(--shadow);
   border-radius: var(--radius-lg);
@@ -1627,6 +1753,71 @@ a.gallery-card {
 .heart-preview {
   display: flex;
   gap: 9px;
+}
+
+.preset-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.preset-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 4px;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+  background: none;
+  width: 100%;
+  min-height: 0;
+  box-shadow: none;
+  color: var(--text);
+  text-align: left;
+}
+
+.preset-item:last-child {
+  border-bottom: 0;
+}
+
+.preset-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.preset-dots {
+  display: flex;
+  gap: 4px;
+}
+
+.preset-dot {
+  width: 15px;
+  height: 15px;
+  border-radius: 999px;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+.preset-label {
+  font-size: 14.5px;
+  font-weight: 500;
+}
+
+.preset-item.selected .preset-label {
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.preset-check {
+  width: 18px;
+  height: 18px;
+  color: var(--accent);
+  flex-shrink: 0;
+  visibility: hidden;
+}
+
+.preset-item.selected .preset-check {
+  visibility: visible;
 }
 
 @media (max-width: 640px) {
