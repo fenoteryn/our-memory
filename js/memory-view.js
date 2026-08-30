@@ -220,7 +220,7 @@ async function loadMemory() {
         `<div class="carousel-slide"><img src="${escapeHtml(url)}" alt="데이트 사진"></div>`
       ).join('');
       const dots = photoUrls.map((_, i) =>
-        `<span class="carousel-dot${i === 0 ? ' active' : ''}" data-i="${i}" role="button" tabindex="0" aria-label="${i + 1}번째 사진">♥</span>`
+        `<svg class="carousel-dot${i === 0 ? ' active' : ''}" data-i="${i}" viewBox="0 0 24 24" role="button" tabindex="0" aria-label="${i + 1}번째 사진"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.29 1.51 4.04 3 5.5l7 7Z"></path></svg>`
       ).join('');
       photoListEl.innerHTML = `
         <div class="photo-carousel">

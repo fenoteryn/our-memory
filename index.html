@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Our Memory</title>
 <link rel="stylesheet" href="css/style.css">
-<script>if(localStorage.getItem('theme')==='dark')document.documentElement.classList.add('dark');</script>
+<script>(function(){var h=document.documentElement;if(localStorage.getItem('theme')==='dark')h.classList.add('dark');try{var a=JSON.parse(localStorage.getItem('appearance')||'null');if(a&&a.primary)h.style.setProperty('--primary-color',a.primary);if(a&&a.sub)h.style.setProperty('--sub-color',a.sub);}catch(e){}})();</script>
 <script type="module" src="js/auth.js"></script>
 <script type="module" src="js/theme.js"></script>
 <script type="module" src="js/dashboard.js"></script>
@@ -13,6 +13,12 @@
 <body>
 <header>
   <div class="header-actions">
+    <a href="settings.html" aria-label="외형 설정">
+      <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="3"></circle>
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1.08-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+      </svg>
+    </a>
     <button id="themeToggle">🌙</button>
     <button id="logoutBtn">로그아웃</button>
   </div>

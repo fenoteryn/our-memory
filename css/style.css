@@ -1,48 +1,50 @@
-@import url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css");
-
 :root {
-  --bg: #f5f6f8;
+  /* user-customizable via 외형 settings — see js/appearance.js */
+  --primary-color: #0071e3;
+  --sub-color: #ff9f0a;
+
+  --bg: #f5f5f7;
   --card: #ffffff;
-  --field: #f1f2f5;
-  --border: #e5e7eb;
+  --field: #f5f5f7;
+  --border: #d2d2d7;
 
-  --text: #191a1f;
-  --subtext: #6b6f76;
-  --muted: #9a9ea5;
+  --text: #1d1d1f;
+  --subtext: #6e6e73;
+  --muted: #98989d;
 
-  --accent: #ef5d76;
-  --accent-hover: #e14a64;
-  --accent-soft: #fdeef1;
+  --accent: var(--primary-color);
+  --accent-hover: color-mix(in srgb, var(--primary-color) 85%, black);
+  --accent-soft: color-mix(in srgb, var(--primary-color) 14%, white);
   --accent-text: #ffffff;
 
-  --shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 2px 6px rgba(16, 24, 40, 0.05);
-  --shadow-soft: 0 1px 2px rgba(16, 24, 40, 0.04);
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 12px 28px rgba(0, 0, 0, 0.05);
+  --shadow-soft: 0 1px 2px rgba(0, 0, 0, 0.04);
 
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 16px;
-  --radius-xl: 20px;
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 26px;
 
   --nav-height: 64px;
   --page-max: 640px;
 }
 
 .dark {
-  --bg: #16171b;
-  --card: #1f2024;
-  --field: #26272c;
-  --border: #2d2e34;
+  --bg: #000000;
+  --card: #1c1c1e;
+  --field: #1c1c1e;
+  --border: rgba(255, 255, 255, 0.14);
 
-  --text: #f2f2f4;
-  --subtext: #a7abb3;
-  --muted: #75787f;
+  --text: #f5f5f7;
+  --subtext: #98989d;
+  --muted: #6e6e73;
 
-  --accent: #ff7188;
-  --accent-hover: #ff8a9d;
-  --accent-soft: #3a2229;
+  --accent: var(--primary-color);
+  --accent-hover: color-mix(in srgb, var(--primary-color) 80%, white);
+  --accent-soft: color-mix(in srgb, var(--primary-color) 22%, black);
   --accent-text: #ffffff;
 
-  --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 2px 8px rgba(0, 0, 0, 0.32);
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 12px 28px rgba(0, 0, 0, 0.32);
   --shadow-soft: 0 1px 2px rgba(0, 0, 0, 0.3);
 }
 
@@ -64,7 +66,7 @@ body {
   padding: 20px 16px calc(var(--nav-height) + 28px);
   background: var(--bg);
   color: var(--text);
-  font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
@@ -181,10 +183,10 @@ button {
   min-height: 48px;
   padding: 12px 18px;
   border: 0;
-  border-radius: var(--radius-md);
+  border-radius: 999px;
   background: var(--accent);
   color: var(--accent-text);
-  font-weight: 700;
+  font-weight: 600;
   cursor: pointer;
   transition: background 0.15s ease, transform 0.1s ease;
 }
@@ -236,15 +238,19 @@ header,
   margin-bottom: 12px;
 }
 
-.header-actions button {
+.header-actions button,
+.header-actions a {
   width: auto;
-  min-width: 44px;
+  min-width: 40px;
   min-height: 40px;
   padding: 8px 12px;
   border: 1px solid var(--border);
-  border-radius: var(--radius-md);
+  border-radius: 999px;
   background: var(--card);
   color: var(--text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
 /* Home hero */
@@ -282,7 +288,7 @@ header,
   font-size: 14px;
 }
 
-/* Bottom nav — flat tab bar, todo-app style */
+/* Bottom nav — translucent blurred tab bar */
 .bottom-nav {
   position: fixed;
   left: max(0px, calc((100vw - var(--page-max)) / 2));
@@ -295,7 +301,9 @@ header,
   height: var(--nav-height);
   padding-bottom: env(safe-area-inset-bottom, 0);
   border-top: 1px solid var(--border);
-  background: var(--card);
+  background: color-mix(in srgb, var(--bg) 82%, transparent);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
 }
 
 .bottom-nav a {
@@ -817,26 +825,19 @@ header,
 
 .carousel-dot {
   flex-shrink: 0;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 6px;
-  height: 6px;
-  border-radius: 999px;
-  font-size: 0;
-  line-height: 1;
-  background: var(--border);
-  color: var(--accent);
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: var(--border);
+  stroke-width: 1.8;
   cursor: pointer;
-  user-select: none;
-  transition: background 0.2s, font-size 0.2s;
+  transition: fill 0.2s ease, stroke 0.2s ease, transform 0.2s ease;
 }
 
 .carousel-dot.active {
-  width: auto;
-  height: auto;
-  background: transparent;
-  font-size: 13px;
+  fill: var(--accent);
+  stroke: var(--accent);
+  transform: scale(1.12);
 }
 
 .form-message {
@@ -1526,6 +1527,106 @@ a.gallery-card {
 .spot-delete-btn:hover {
   color: var(--accent);
   background: transparent;
+}
+
+/* ---- Appearance settings ---- */
+.segmented {
+  display: flex;
+  gap: 4px;
+}
+
+.seg-btn {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 10px 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--subtext);
+  font-size: 13.5px;
+  font-weight: 600;
+  box-shadow: none;
+}
+
+.seg-btn svg { width: 15px; height: 15px; }
+
+.seg-btn.active {
+  background: var(--bg);
+  color: var(--text);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+}
+
+.swatch-row {
+  display: flex;
+  gap: 14px;
+  padding: 4px 2px;
+}
+
+.swatch {
+  width: 40px;
+  height: 40px;
+  min-height: 0;
+  padding: 0;
+  border-radius: 999px;
+  border: 2px solid transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: none;
+}
+
+.swatch svg { width: 16px; height: 16px; }
+
+.swatch.selected {
+  border-color: var(--text);
+}
+
+.preview-card {
+  border: 1px solid var(--border);
+  background: var(--card);
+  box-shadow: var(--shadow);
+  border-radius: var(--radius-lg);
+  padding: 18px;
+}
+
+.preview-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.preview-row:last-child {
+  margin-bottom: 0;
+}
+
+.preview-label {
+  font-size: 14px;
+  color: var(--subtext);
+}
+
+.btn-primary-sm {
+  width: auto;
+  min-height: 36px;
+  padding: 0 18px;
+  font-size: 13.5px;
+}
+
+.tag-sub {
+  background: color-mix(in srgb, var(--sub-color) 18%, var(--card));
+  color: var(--sub-color);
+  font-size: 12.5px;
+  font-weight: 700;
+  padding: 5px 12px;
+  border-radius: 999px;
+}
+
+.heart-preview {
+  display: flex;
+  gap: 9px;
 }
 
 @media (max-width: 640px) {
