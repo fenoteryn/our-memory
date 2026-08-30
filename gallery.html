@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>앨범</title>
+<title>갤러리</title>
 <link rel="stylesheet" href="css/style.css">
 <script>if(localStorage.getItem('theme')==='dark')document.documentElement.classList.add('dark');</script>
 <script type="module" src="js/auth.js"></script>
@@ -14,7 +14,7 @@
 <header class="top-header">
   <div>
     <p class="page-kicker">Gallery</p>
-    <h1>앨범</h1>
+    <h1>갤러리</h1>
   </div>
 </header>
 
@@ -23,9 +23,11 @@
 </main>
 
 <nav class="bottom-nav">
-  <a href="index.html">홈</a>
-  <a href="calendar.html">캘린더</a>
-  <a class="active" href="gallery.html">앨범</a>
+  <a href="index.html"><span class="nav-icon">🏠</span>홈</a>
+  <a href="calendar.html"><span class="nav-icon">📅</span>캘린더</a>
+  <a href="spots.html"><span class="nav-icon">📍</span>장소</a>
+  <a class="active" href="gallery.html"><span class="nav-icon">📷</span>갤러리</a>
+  <a href="letters.html"><span class="nav-icon">💌</span>편지</a>
 </nav>
 
 <script type="module" src="js/gallery-page.js"></script>

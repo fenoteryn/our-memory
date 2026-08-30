@@ -44,7 +44,7 @@
 <div class="sheet-overlay" id="sheetOverlay" hidden></div>
 <div class="add-sheet" id="addSheet">
   <div class="sheet-handle"></div>
-  <h2 style="margin-bottom:18px">장소 추가</h2>
+  <h2 class="sheet-title">장소 추가</h2>
 
   <label class="field-label">장소명 *</label>
   <input type="text" id="spotName" placeholder="예) 연남동 카페">
@@ -68,16 +68,18 @@
   <input type="url" id="spotMapUrl" placeholder="https://map.kakao.com/...">
 
   <label class="field-label">메모</label>
-  <textarea id="spotNote" placeholder="가고 싶은 이유, 추천 메뉴 등" style="min-height:80px"></textarea>
+  <textarea id="spotNote" class="sheet-note" placeholder="가고 싶은 이유, 추천 메뉴 등"></textarea>
 
-  <button id="saveSpotBtn" style="margin-top:16px">저장</button>
+  <button id="saveSpotBtn" class="sheet-submit">저장</button>
   <p class="form-message" id="spotSaveMsg"></p>
 </div>
 
 <nav class="bottom-nav">
-  <a href="index.html">홈</a>
-  <a href="calendar.html">캘린더</a>
-  <a class="active" href="spots.html">장소</a>
+  <a href="index.html"><span class="nav-icon">🏠</span>홈</a>
+  <a href="calendar.html"><span class="nav-icon">📅</span>캘린더</a>
+  <a class="active" href="spots.html"><span class="nav-icon">📍</span>장소</a>
+  <a href="gallery.html"><span class="nav-icon">📷</span>갤러리</a>
+  <a href="letters.html"><span class="nav-icon">💌</span>편지</a>
 </nav>
 
 <script type="module" src="js/spots.js"></script>

@@ -1,6 +1,7 @@
 import { supabase } from './supabase.js';
 import { signUrls } from './storage.js';
 import { loadComments, saveComment, deleteComment } from './comments.js';
+import { confirmDialog, alertDialog } from './modal.js';
 
 const CATEGORIES = [
   { key: '음식점', icon: '🍽️' },
@@ -18,10 +19,8 @@ const memoryId = params.get('id');
 
 const dateLabelEl = document.getElementById('viewDateLabel');
 const titleEl = document.getElementById('viewTitle');
-const placeEl = document.getElementById('viewPlace');
 const contentEl = document.getElementById('viewContent');
 const photoListEl = document.getElementById('viewPhotoList');
-const heroEl = document.getElementById('viewHero');
 const editLinkEl = document.getElementById('editMemoryLink');
 const routeListEl = document.getElementById('viewRouteList');
 const routeEmptyEl = document.getElementById('viewRouteEmpty');
@@ -119,52 +118,22 @@ async function loadRoutes(id) {
   }
 }
 
-async function deleteMemory(){
+async function deleteMemory() {
+  if (!memoryId) return;
 
-  if(!memoryId){
-    return;
-  }
+  const confirmed = await confirmDialog('이 기록을 삭제할까요?\n사진과 댓글도 모두 삭제됩니다.');
+  if (!confirmed) return;
 
-  const confirmed =
-  confirm(
-    '정말 삭제할까요?'
-  );
+  try {
+    const { error } = await supabase.from('memories').delete().eq('id', memoryId);
+    if (error) throw error;
 
-  if(!confirmed){
-    return;
-  }
-
-  try{
-
-    const { error } =
-    await supabase
-    .from('memories')
-    .delete()
-    .eq('id', memoryId);
-
-    if(error){
-      throw error;
-    }
-
-    localStorage.removeItem(
-      `memory-routes:${memoryId}`
-    );
-
-    alert('삭제되었습니다.');
-
-    location.href =
-    'calendar.html';
-
-  }catch(error){
-
+    localStorage.removeItem(`memory-routes:${memoryId}`);
+    location.href = 'calendar.html';
+  } catch (error) {
     console.error(error);
-
-    alert(
-      error.message
-    );
-
+    await alertDialog(error.message || '삭제 중 문제가 발생했습니다.');
   }
-
 }
 
 function initCarousel(el) {
@@ -232,19 +201,10 @@ async function loadMemory() {
   if (photoError) console.error(photoError);
 
   const rawPaths = (photos || []).map(p => p.photo_url).filter(Boolean);
-  const rawThumb = memory.thumbnail_url || photos?.[0]?.photo_url || '';
-  const allPaths = rawThumb ? [rawThumb, ...rawPaths] : rawPaths;
-  const signed = allPaths.length ? await signUrls(allPaths) : new Map();
-
-  const thumbUrl = rawThumb ? (signed.get(rawThumb) || '') : '';
-  if (thumbUrl && heroEl) {
-    heroEl.style.backgroundImage = `linear-gradient(180deg, rgba(46, 46, 46, 0.08), rgba(46, 46, 46, 0.58)), url("${thumbUrl}")`;
-    heroEl.classList.add('has-photo');
-  }
+  const signed = rawPaths.length ? await signUrls(rawPaths) : new Map();
 
   dateLabelEl.textContent = formatDateLabel(memory.memory_date);
   titleEl.textContent = memory.title || '데이트 기록';
-  if (placeEl) placeEl.textContent = memory.place || '장소 미입력';
   contentEl.textContent = memory.content || '기록이 없습니다.';
   editLinkEl.href = `calendar_detail.html?id=${memory.id}`;
 
@@ -260,7 +220,7 @@ async function loadMemory() {
         `<div class="carousel-slide"><img src="${escapeHtml(url)}" alt="데이트 사진"></div>`
       ).join('');
       const dots = photoUrls.map((_, i) =>
-        `<span class="carousel-dot${i === 0 ? ' active' : ''}" data-i="${i}" role="button" tabindex="0" aria-label="${i + 1}번째 사진">♥</span>`
+        `<span class="carousel-dot${i === 0 ? ' active' : ''}" data-i="${i}" role="button" tabindex="0" aria-label="${i + 1}번째 사진"></span>`
       ).join('');
       photoListEl.innerHTML = `
         <div class="photo-carousel">
@@ -283,7 +243,7 @@ async function loadMemory() {
 
   const { data: { user } } = await supabase.auth.getUser();
   if (user) {
-    await loadComments(memoryId, user.id);
+    await loadComments('comments', 'memory_id', memoryId, user.id);
 
     const commentForm = document.getElementById('commentForm');
     const commentInput = document.getElementById('commentInput');
@@ -295,8 +255,8 @@ async function loadMemory() {
       if (!text) return;
       commentInput.value = '';
       try {
-        await saveComment(memoryId, text, user.id);
-        await loadComments(memoryId, user.id);
+        await saveComment('comments', 'memory_id', memoryId, text, user.id);
+        await loadComments('comments', 'memory_id', memoryId, user.id);
       } catch (err) {
         console.error(err);
       }
@@ -306,8 +266,8 @@ async function loadMemory() {
       const btn = e.target.closest('.comment-delete');
       if (!btn) return;
       try {
-        await deleteComment(btn.dataset.id);
-        await loadComments(memoryId, user.id);
+        await deleteComment('comments', btn.dataset.id);
+        await loadComments('comments', 'memory_id', memoryId, user.id);
       } catch (err) {
         console.error(err);
       }
