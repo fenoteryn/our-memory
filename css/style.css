@@ -817,19 +817,26 @@ header,
 
 .carousel-dot {
   flex-shrink: 0;
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   width: 6px;
   height: 6px;
   border-radius: 999px;
   font-size: 0;
+  line-height: 1;
   background: var(--border);
+  color: var(--accent);
   cursor: pointer;
-  transition: background 0.2s, transform 0.2s;
+  user-select: none;
+  transition: background 0.2s, font-size 0.2s;
 }
 
 .carousel-dot.active {
-  background: var(--accent);
-  transform: scale(1.2);
+  width: auto;
+  height: auto;
+  background: transparent;
+  font-size: 13px;
 }
 
 .form-message {
@@ -1074,31 +1081,6 @@ a.gallery-card {
 }
 
 /* Letters */
-#lettersList {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.letter-card {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.letter-date {
-  font-size: 12px;
-  color: var(--muted);
-}
-
-.letter-body {
-  font-size: 14px;
-  color: var(--text);
-  line-height: 1.55;
-  white-space: pre-wrap;
-  word-break: break-word;
-}
-
 /* Calendar memory view page */
 .view-section {
   margin-bottom: 14px;
