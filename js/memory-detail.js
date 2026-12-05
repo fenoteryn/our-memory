@@ -178,8 +178,13 @@ async function loadMemory() {
 
   routeItems = readLocalRoutes();
   try {
-    const remote = await loadRoutesFromSupabase(memoryId);
-    if (remote.length) { routeItems = remote; saveRoutesToLocal(); }
+    // Supabase is the source of truth whenever the fetch succeeds — even when
+    // it legitimately comes back empty (all routes were removed on another
+    // save). Only fall back to the local cache if the fetch itself failed,
+    // otherwise a stale local list keeps resurrecting deleted route items on
+    // every subsequent save.
+    routeItems = await loadRoutesFromSupabase(memoryId);
+    saveRoutesToLocal();
   } catch (e) {
     console.warn('memory_routes 테이블 사용 불가, 로컬 데이터 사용.', e);
   }
@@ -251,14 +256,22 @@ async function syncRouteItemsToSpots(userId) {
   try {
     const { data: existing, error: fetchErr } = await supabase.from('spots').select('id,name,last_visited_at,is_completed');
     if (fetchErr) throw fetchErr;
-    const byName = new Map((existing || []).map(s => [s.name?.trim().toLowerCase(), s]).filter(([k]) => k));
+    // Normalize to NFC before comparing. Korean (Hangul) text typed through
+    // different input paths (autocomplete, IME composition, some macOS/iOS
+    // text fields) can produce visually-identical strings that are actually
+    // NFD-decomposed, which never match an NFC string even after
+    // trim()+toLowerCase(). Without this, the same place name silently fails
+    // to match its existing spot and gets inserted again as a duplicate
+    // every time a memory with that route item is saved.
+    const normalizeName = (value) => (value || '').normalize('NFC').trim().toLowerCase();
+    const byName = new Map((existing || []).map(s => [normalizeName(s.name), s]).filter(([k]) => k));
 
     const seen = new Set();
     const newSpots = [];
     const updates = [];
 
     for (const item of routeItems) {
-      const key = item.place.trim().toLowerCase();
+      const key = normalizeName(item.place);
       if (!key || seen.has(key)) continue;
       seen.add(key);
 
@@ -275,7 +288,7 @@ async function syncRouteItemsToSpots(userId) {
       }
 
       newSpots.push({
-        name: item.place.trim(),
+        name: item.place.normalize('NFC').trim(),
         category: item.category || '기타',
         kakao_map_url: item.url || null,
         created_by: userId,
@@ -317,8 +330,16 @@ async function saveMemory() {
 
     let currentId = memoryId;
     if (memoryId) {
-      const { error } = await supabase.from('memories').update(payload).eq('id', memoryId);
+      // Ask Postgrest to return the updated row. Supabase/Postgrest does NOT
+      // raise an `error` when a row-level-security policy (or a stale/invalid
+      // id) causes the update to match zero rows — it just reports success
+      // with no data. Without checking for that, the UI happily shows
+      // "저장되었습니다" and redirects away even though the memo/제목 was
+      // never actually written, which is exactly the "memo가 수정되지
+      // 않는다" symptom: a silent no-op that looks like a successful save.
+      const { data, error } = await supabase.from('memories').update(payload).eq('id', memoryId).select().single();
       if (error) throw error;
+      if (!data) throw new Error('수정 권한이 없거나 기록을 찾을 수 없어 저장하지 못했습니다.');
     } else {
       const { data, error } = await supabase.from('memories').insert(payload).select().single();
       if (error) throw error;
