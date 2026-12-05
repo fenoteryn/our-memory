@@ -1163,10 +1163,25 @@ header,
 .promise-form input[type="date"] {
   padding: 0 14px;
   color-scheme: light dark;
+  /* iOS Safari miscalculates width:100% on date/time inputs once padding is
+     applied (WebKit bug 301648) and otherwise sizes the field to the widest
+     possible date string instead of its container, so on phones it renders
+     a different width than the title input right above it. Dropping the
+     native control chrome and re-asserting the box model fixes that while
+     keeping it visually consistent with our other fields. */
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
 }
 
 .promise-form input[type="date"]::-webkit-calendar-picker-indicator {
   cursor: pointer;
+}
+
+.promise-form input[type="date"]::-webkit-date-and-time-value {
+  text-align: left;
 }
 
 .promise-form-actions {
