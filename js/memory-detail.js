@@ -232,23 +232,56 @@ async function uploadPhotos(userId, memId) {
 
 async function syncRoutesToSupabase(userId, memId) {
   saveRoutesToLocal(memId);
+
+  // Only treat this as an optional, best-effort feature (silently falling
+  // back to the local-only cache) when the memory_routes table genuinely
+  // isn't reachable at all — e.g. an older schema that doesn't have it yet.
+  // That's what this try/catch is for, and it matches the original intent
+  // behind the "경로는 로컬에만 저장됩니다" fallback.
+  let existingBefore;
   try {
-    await supabase.from('memory_routes').delete().eq('memory_id', memId);
-    if (!routeItems.length) return;
-    const { error } = await supabase.from('memory_routes').insert(
-      routeItems.map((item, i) => ({
-        memory_id: memId,
-        user_id: userId,
-        place: item.place,
-        map_url: item.url,
-        category: item.category || '기타',
-        sort_order: i + 1,
-      }))
-    );
+    const { data, error } = await supabase.from('memory_routes').select('id').eq('memory_id', memId);
     if (error) throw error;
+    existingBefore = data || [];
   } catch (e) {
-    console.warn('경로는 로컬에만 저장됩니다.', e);
+    console.warn('memory_routes 테이블 사용 불가, 로컬 데이터만 저장됩니다.', e);
+    return;
   }
+
+  // From here on the table IS reachable, so any failure is a real,
+  // user-visible problem — NOT a soft "local-only" fallback. Let it
+  // propagate to saveMemory()'s own catch block, which shows an error and
+  // (crucially) skips the "저장되었습니다" redirect, instead of claiming
+  // success while a route edit silently failed to persist.
+  //
+  // Replace-all strategy: wipe the memory's existing routes, then insert the
+  // current list. This only works if the delete actually happened. Postgrest
+  // does NOT raise `error` when a delete matches zero rows (e.g. an RLS
+  // policy silently filters them out) — it just reports success with
+  // nothing deleted. The old code never checked this, so a blocked delete
+  // left the previously-saved (including just-removed) route rows in place,
+  // and the insert below then added the current list on top of them:
+  // removing a place from the UI didn't actually delete it, and every resave
+  // piled another copy of the remaining places on top of the undeleted ones.
+  const { data: deleted, error: delErr } = await supabase
+    .from('memory_routes').delete().eq('memory_id', memId).select('id');
+  if (delErr) throw delErr;
+  if (existingBefore.length > 0 && (deleted?.length || 0) === 0) {
+    throw new Error('기존 경로를 삭제하지 못했습니다. 권한 문제일 수 있습니다.');
+  }
+
+  if (!routeItems.length) return;
+  const { error } = await supabase.from('memory_routes').insert(
+    routeItems.map((item, i) => ({
+      memory_id: memId,
+      user_id: userId,
+      place: item.place,
+      map_url: item.url,
+      category: item.category || '기타',
+      sort_order: i + 1,
+    }))
+  );
+  if (error) throw error;
 }
 
 async function syncRouteItemsToSpots(userId) {
